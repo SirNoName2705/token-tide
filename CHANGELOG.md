@@ -1,0 +1,5 @@
+## 0.2.1
+
+- Install the x86-64 app by adding the GitHub repository to the Home Assistant app store.
+- Added instructions for switching from the local app and updating a repository installation.
+- Bundled provider CLIs are Antigravity 1.5.18 and Codex 0.169.0. Their download URLs and checksums are pinned in the Dockerfile.
