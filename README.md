@@ -2,6 +2,8 @@
 
 Schedule Google Antigravity and OpenAI Codex quota windows around the hours you want to use them. Token Tide checks five-hour and weekly limits through the signed-in provider CLIs.
 
+![Token Tide app icon](icon.png)
+
 ## Home Assistant OS (x86-64)
 
 Install Token Tide through the Home Assistant app store using the repository URL below. Open the web UI to sign in, check both accounts and preview the schedule before enabling the daemon. Use one active scheduler per account.
