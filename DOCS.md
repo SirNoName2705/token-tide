@@ -1,35 +1,34 @@
-# Token Tide auf Home Assistant OS
+# Token Tide on Home Assistant OS
 
-Die App startet auf x86-64 im Einrichtungsmodus. Home Assistant baut das Image auf dem Server. Dabei lädt es die festgelegten Versionen von Antigravity und Codex aus den offiziellen Releases und prüft die Archive. Auf dem PC braucht dafür kein Dienst zu laufen.
+Token Tide runs on x86-64 Home Assistant OS. Leave the app in **setup** mode while signing in and checking the schedule. Your PC can be off while the app runs.
 
-## Aus dem App-Store installieren
+## Install from the app store
 
-1. Öffne **Einstellungen → Apps → App-Store → ⋮ → Repositories**. Füge `https://github.com/SirNoName2705/token-tide` hinzu. Der Installationsweg ist verfügbar, sobald der Standardbranch die Datei `repository.yaml` enthält und der Supervisor das Repository lesen kann.
-2. Suche nach **Token Tide**, wähle **Installieren** und anschließend **Starten**. Der erste Build lädt die Provider-CLIs und kann einige Minuten dauern.
-3. Öffne im Modus **setup** die Weboberfläche und folge den Anmeldeschritten weiter unten.
+1. Open **Settings → Apps → App store → ⋮ → Repositories**. Add `https://github.com/SirNoName2705/token-tide`. The repository must be readable by Supervisor and its default branch must contain `repository.yaml`.
+2. Find **Token Tide** and select **Install**. Home Assistant builds the image and verifies the pinned provider CLI downloads. The first build needs internet access and may take several minutes. Check the Supervisor log if installation fails.
+3. Select **Start**, then **Open Web UI**.
 
-### Updates und Wechsel von der lokalen App
+## Sign in and check the schedule
 
-Für ein reguläres Update derselben Repository-App zuerst ein App-Backup erstellen. Die angebotene Aktualisierung installieren und anschließend Ziele, Modus und Provider-Anmeldungen prüfen. Supervisor verwendet für diese App weiterhin denselben privaten Speicher.
+1. Choose **1** for Antigravity. Open the Google URL in another tab, sign in with your personal account, and paste the returned code into the app terminal. [Antigravity sign-in guide](https://antigravity.google/docs/cli-install)
+2. Choose **2** for Codex. Open the displayed URL and enter the device code. If needed, enable device-code login in your ChatGPT account security settings. [Codex authentication guide](https://developers.openai.com/codex/auth/)
+3. Keep the terminal open until sign-in completes. Choose **3** to see both accounts’ quotas, then **4** to preview a tick. The preview shows what the scheduler would do without sending a prompt.
+4. Restart the app in **setup** mode and choose **3** again to confirm that both accounts are still signed in. Credentials live under `/data/home` and scheduler state under `/data/state`. Protect app backups like account credentials.
 
-Die lokale App und die Repository-App haben unterschiedliche App-IDs und getrennte Datenverzeichnisse. Beim Wechsel die Ziele und Einstellungen der lokalen App notieren, ein Backup erstellen, den automatischen Start deaktivieren und die lokale App stoppen. Die Repository-App in **setup** installieren, Einstellungen übernehmen und beide Anbieter erneut anmelden. Der Scheduler beginnt mit einem frischen Beobachtungszustand. Erst nach Statusprüfung, Probelauf und Neustart auf **run** wechseln. Für einen Rückwechsel zuerst die Repository-App stoppen und deren automatischen Start deaktivieren.
+## Enable the scheduler
 
-## Lokales Paket für Tests installieren
+Under **Configuration**, set the polling interval and target times. For example, a target of `09:00` with `1h` remaining in the previous window gives an ideal start of 05:00 in the Home Assistant time zone. A hold of `3h` reserves the three hours before that start. Save changes and restart the app.
 
-1. Entpacke das Installationsarchiv. Kopiere den enthaltenen Ordner `token_tide` in die HAOS-Freigabe `local_apps`, zum Beispiel über Samba. Am Ende liegen `/local_apps/token_tide/config.yaml`, `Dockerfile`, `haos/` und `src/` nebeneinander im App-Ordner. Der offizielle File Editor bindet diesen Ordner nicht ein. Die offizielle App Terminal & SSH bindet ihn unter `/local_apps` ein (bei älteren Versionen unter `/addons`). Wenn du mit einem Git-Checkout arbeitest, kannst du das Archiv dort mit `scripts/package-haos /tmp/token-tide-haos.zip` erzeugen.
-2. Öffne in Home Assistant **Einstellungen → Apps → App-Store**. Suche nach **Token Tide** unter den lokalen Apps. Falls der Eintrag fehlt, suche im Menü des Stores nach Updates und lade die Seite neu. Je nach HA-Version heißen Apps noch Add-ons.
-3. Klicke auf **Installieren**, warte auf den Build und dann auf **Starten**. Der erste Build braucht Internetzugang. Bei einem Buildfehler zeigt das Supervisor-Protokoll den betroffenen Download.
-4. Lass den Modus zunächst auf **setup** und öffne **Weboberfläche öffnen**. In diesem Modus kannst du dich anmelden und die Quotas prüfen.
+After checking the preview, stop any other Token Tide instance for these accounts and disable its automatic start. Set **Mode** to **run**, save, and restart. Token Tide checks immediately and may send a minimal prompt when a window is due. Enable **Start on boot** for continuous operation. Check the app log for scheduling decisions. To sign in again, switch back to **setup** and restart.
 
-## Auf dem Server anmelden
+## Update or switch installations
 
-- Wähle **1** für Antigravity. Öffne die angezeigte Google-Adresse in einem neuen Browser-Tab, melde dich mit deinem persönlichen Google-Konto an und füge den zurückgegebenen Code im offenen App-Terminal ein. [Google-Anleitung](https://antigravity.google/docs/cli-install)
-- Wähle **2** für Codex. Öffne die angezeigte OpenAI-Adresse und bestätige dort den vom Terminal angezeigten Gerätecode. Falls der Geräte-Login deaktiviert ist, aktiviere ihn in den Sicherheitseinstellungen deines ChatGPT-Kontos. [OpenAI-Anleitung](https://developers.openai.com/codex/auth/)
-- Lass das App-Terminal bis zum Abschluss der Anmeldung geöffnet. Wähle danach **3** für die Quotas und **4** für einen Probelauf. Ein Probelauf zeigt auch einen fälligen Trigger an und verbraucht dabei keine Modellnutzung.
-- Starte die App im Setup-Modus noch einmal neu und prüfe mit **3**, ob beide Konten weiterhin erkannt werden. Anmeldungen liegen im privaten App-Speicher unter `/data/home`, der Scheduler-Zustand unter `/data/state`. Behandle App-Backups wie Zugangsdaten.
+For an update of the same repository app, create an app backup and install the offered update. The app keeps its private storage. Check the mode, targets and sign-ins after the update.
 
-## Zeitplan ändern und aktivieren
+When switching from a local installation, Home Assistant assigns the repository app a separate data directory. Back up the local app, record its settings, disable **Start on boot** and stop it. Install the repository app in **setup**, copy your settings, and sign in to both providers again. The scheduler starts with fresh observations. Check the quotas and preview, then restart and verify sign-in before enabling **run**. To switch back, stop the repository app and disable its automatic start first.
 
-Unter **Konfiguration** sind die Ziele und das Prüfintervall editierbar. Für ein Ziel um 09:00 mit einer Stunde Restzeit trägst du `09:00`, `1h` und `3h` ein. Der ideale Start ist dann um 05:00 in der Home-Assistant-Zeitzone. Weitere Ziele lassen sich der Liste hinzufügen. Änderungen speichern und die App neu starten.
+## Install a local test package
 
-Sobald der Probelauf passt, beende einen eventuell laufenden PC-Daemon oder deaktiviere seinen Timer. Wähle in der App **mode → run**, speichere und starte sie neu. Jetzt prüft der Scheduler sofort und kann bei einem fälligen Fenster einen echten Minimal-Prompt senden. Aktiviere **Beim Booten starten** für den Dauerbetrieb. Entscheidungen erscheinen im App-Protokoll. Für eine erneute Anmeldung wieder **setup** wählen und neu starten.
+From the project checkout, run `scripts/package-haos /tmp/token-tide-haos.zip`. Extract the ZIP and copy the entire `token_tide` directory into the Home Assistant `local_apps` share, for example using Samba. The manifest should be at `/local_apps/token_tide/config.yaml`. Terminal & SSH exposes this directory at `/local_apps` (older versions use `/addons`).
+
+Open the app store and look for **Token Tide** under local apps. If needed, check for updates in the store menu and refresh. Select **Install**, then **Start** and **Open Web UI**. Follow the sign-in checks above.

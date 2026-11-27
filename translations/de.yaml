@@ -1,0 +1,28 @@
+configuration:
+  mode:
+    name: "Betriebsmodus"
+    description: "Mit setup anmelden und geplante Aktionen prüfen. Mit run den Zeitplan aktivieren."
+  poll_interval_minutes:
+    name: "Prüfintervall (Minuten)"
+  retrigger_5h_on_expiry:
+    name: "Nach Ablauf ein neues Fünfstundenfenster starten"
+  retrigger_weekly_immediately:
+    name: "Neues Wochenfenster sofort starten"
+  targets:
+    name: "Zeitplanziele"
+    fields:
+      time:
+        name: "Zielzeit"
+        description: "Ortszeit in Home Assistant, z. B. 09:00."
+      desired_remaining:
+        name: "Restzeit zum Zielzeitpunkt"
+      hold_before:
+        name: "Wartezeit vor dem geplanten Start"
+  preferences:
+    name: "Bevorzugte Modelle"
+    description: "Modellmuster in der gewünschten Reihenfolge angeben."
+    fields:
+      agy:
+        name: "Antigravity"
+      codex:
+        name: "Codex"

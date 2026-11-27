@@ -5,5 +5,5 @@ output=${1:?Usage: scripts/package-haos OUTPUT.zip}
 case "$output" in /*) ;; *) output=$PWD/$output ;; esac
 cd "$(dirname "$0")/.."
 exec git archive --format=zip --prefix=token_tide/ -o "$output" HEAD -- \
-  .dockerignore Dockerfile config.yaml CHANGELOG.md DOCS.md README.md haos \
+  .dockerignore Dockerfile config.yaml CHANGELOG.md DOCS.md README.md haos translations \
   pyproject.toml uv.lock 'src/ttide/*.py'
