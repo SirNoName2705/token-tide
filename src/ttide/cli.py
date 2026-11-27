@@ -127,18 +127,17 @@ def display(report, json_output):
         print(f"{name}: {message}", file=sys.stderr)
 
 
-async def execute(args):
-    config = read_config(args.config)
+async def execute(config, command, *, dry_run=False, json_output=False):
     directory = xdg("XDG_STATE_HOME", ".local/state")
     setup(directory / "logs")
     while True:
         report = await cycle(
             config,
             directory,
-            args.command == "daemon" or (args.command == "tick" and not args.dry_run),
+            command == "daemon" or (command == "tick" and not dry_run),
         )
-        display(report, args.json)
-        if args.command != "daemon":
+        display(report, json_output)
+        if command != "daemon":
             return int(bool(report.errors))
         now = time.time()
         deadlines = [now + config.poll_interval_minutes * 60]
@@ -162,7 +161,15 @@ def main():
         if name == "tick":
             sub.add_argument("--dry-run", action="store_true")
     try:
-        return asyncio.run(execute(parser.parse_args()))
+        args = parser.parse_args()
+        return asyncio.run(
+            execute(
+                read_config(args.config),
+                args.command,
+                dry_run=getattr(args, "dry_run", False),
+                json_output=args.json,
+            )
+        )
     except (OSError, ValueError) as exc:
         parser.exit(1, f"ttide: {error_text(exc)}\n")
     except KeyboardInterrupt:

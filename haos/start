@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+umask 077
+mkdir -p "$HOME" "$CODEX_HOME" "$XDG_STATE_HOME" /tmp/ttide-login
+cd /tmp/ttide-login
+mode=$(python /opt/ttide/haos/app.py mode)
+mkdir -p /run/ttide-web
+chmod 755 /run/ttide-web
+case "$mode" in
+  setup)
+    echo 'Setup mode. Open Web UI to sign in and check quotas.'
+    rm -f /run/ttide-web/index.html
+    nginx -c /opt/ttide/haos/nginx.conf
+    exec ttyd -i lo -p 7681 -W -m 1 /opt/ttide/haos/menu
+    ;;
+  run)
+    echo 'Running the quota scheduler. Switch to setup mode and restart for the login menu.'
+    printf "%s\n" "<!doctype html><meta charset=utf-8><title>Token Tide</title><p>The scheduler is running. View quota decisions in the app log. To sign in again, select setup in Configuration and restart the app.</p>" > /run/ttide-web/index.html
+    chmod 644 /run/ttide-web/index.html
+    nginx -c /opt/ttide/haos/nginx.conf
+    exec python /opt/ttide/haos/app.py daemon
+    ;;
+esac

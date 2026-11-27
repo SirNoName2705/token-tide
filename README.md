@@ -2,6 +2,10 @@
 
 Automated 5-hour and weekly quota window scheduler for Google Antigravity (`agy`) and OpenAI Codex (`codex`).
 
+For an always-on x86-64 Home Assistant OS installation, follow the [HAOS setup guide](DOCS.md). The add-on runs the scheduler itself. Use one scheduler per account.
+
+## Standalone CLI
+
 Requires Linux, Python 3.11+, uv, and signed-in provider CLIs.
 From the repository root:
 

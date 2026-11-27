@@ -1,0 +1,34 @@
+name: Token Tide
+version: "0.2.0"
+slug: token_tide
+description: Schedule Antigravity and Codex quota windows
+arch: [amd64]
+startup: application
+boot: auto
+init: true
+ingress: true
+ingress_port: 8099
+options:
+  mode: setup
+  poll_interval_minutes: 15
+  retrigger_5h_on_expiry: true
+  retrigger_weekly_immediately: true
+  targets:
+    - time: "09:00"
+      desired_remaining: 1h
+      hold_before: 3h
+  preferences:
+    agy: ["*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
+    codex: ["gpt-6-luna", "*-luna", "*-sol", "*"]
+schema:
+  mode: list(setup|run)
+  poll_interval_minutes: int(1,)
+  retrigger_5h_on_expiry: bool
+  retrigger_weekly_immediately: bool
+  targets:
+    - time: str
+      desired_remaining: str
+      hold_before: str
+  preferences:
+    agy: [str]
+    codex: [str]
