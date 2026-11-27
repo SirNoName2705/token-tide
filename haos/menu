@@ -1,11 +1,11 @@
 #!/bin/sh
 while true; do
-    printf '\nToken Tide setup\n  1  Sign in to Antigravity\n  2  Sign in to Codex\n  3  Show quota status\n  4  Preview one tick (dry run)\nSelect [1-4]: '
+    printf '\nAccounts\n  1  Sign in to Antigravity\n  2  Sign in to Codex\nSelect [1–2]: '
     IFS= read -r choice || exit
     case "$choice" in
       1) SSH_TTY="$(tty)" SSH_CONNECTION='127.0.0.1 1 127.0.0.1 22' agy acp --login ;;
       2) codex login --device-auth ;;
-      3) python /opt/ttide/haos/app.py status ;;
-      4) python /opt/ttide/haos/app.py dry-run ;;
+      *) continue ;;
     esac
+    kill -USR1 "$(cat /run/ttide-web/service.pid)" || exit
 done

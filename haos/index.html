@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Token Tide · Quota overview</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f7f6;
+        --surface: #fff;
+        --ink: #173335;
+        --muted: #496465;
+        --line: #cbdbd6;
+        --accent: #075e87;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101c20;
+          --surface: #17272c;
+          --ink: #e7f4f0;
+          --muted: #adc7c2;
+          --line: #365050;
+          --accent: #7cd6fc;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          1rem/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 64rem;
+        margin: auto;
+        padding: clamp(1.2rem, 5vw, 4rem);
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: clamp(2.3rem, 6vw, 4rem);
+        letter-spacing: -0.06em;
+        margin: 0;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 0.3em;
+      }
+      h1 img {
+        border-radius: 24%;
+        width: 1.05em;
+        height: 1.05em;
+      }
+      dialog {
+        width: min(52rem, 94vw);
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        padding: 1rem;
+      }
+      dialog::backdrop {
+        background: #071a20aa;
+      }
+      iframe {
+        width: 100%;
+        height: min(55vh, 28rem);
+        border: 0;
+        border-radius: 0.5rem;
+        margin-top: 0.75rem;
+        background: #111;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        background: var(--accent);
+        color: var(--surface);
+        border-radius: 0.6rem;
+        padding: 0.65rem 1rem;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      #summary {
+        color: var(--muted);
+        margin: 0.4rem 0 2rem;
+      }
+      #groups {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        gap: 1rem;
+      }
+      article {
+        background: var(--surface);
+        padding: 1.3rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+      }
+      h2,
+      h3,
+      p {
+        margin: 0.4rem 0;
+      }
+      h2 {
+        font-size: 1.3rem;
+      }
+      h3 {
+        font-size: 1rem;
+        margin-top: 1.4rem;
+      }
+      small {
+        color: var(--muted);
+      }
+      progress {
+        width: 100%;
+        accent-color: var(--accent);
+        height: 0.6rem;
+        display: block;
+        margin: 0.2rem 0;
+      }
+      .bucket {
+        margin: 0.8rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><img src="icon.png" alt="" />Token Tide</h1>
+        <button id="accounts">Manage accounts</button>
+      </header>
+      <p id="summary" role="status">Checking scheduler status…</p>
+      <section id="groups" aria-label="Provider quotas"></section>
+      <p id="warnings"></p>
+      <dialog aria-labelledby="account-title">
+        <div class="row">
+          <h2 id="account-title">Provider accounts</h2>
+          <button id="close">Close</button>
+        </div>
+        <p>
+          Choose a provider and keep this window open until sign-in finishes.
+        </p>
+      </dialog>
+    </main>
+    <script>
+      const summary = document.querySelector("#summary"),
+        groups = document.querySelector("#groups");
+      const dialog = document.querySelector("dialog");
+      document.querySelector("#accounts").onclick = () => {
+        const terminal = document.createElement("iframe");
+        terminal.title = "Provider sign-in terminal";
+        terminal.src = "accounts/";
+        dialog.append(terminal);
+        dialog.showModal();
+      };
+      document.querySelector("#close").onclick = () => dialog.close();
+      dialog.onclose = () => dialog.querySelector("iframe")?.remove();
+
+      function add(parent, tag, text, style) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        if (style) el.className = style;
+        parent.append(el);
+        return el;
+      }
+      function date(value) {
+        return new Date(value).toLocaleString(undefined, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+      }
+      function decisionText(decision) {
+        const labels = {
+          wait: "Next planned trigger",
+          observe: "Check again",
+          trigger: "Would trigger",
+          triggered: "Triggered",
+          "trigger failed": "Trigger failed",
+          disabled: "Scheduling disabled",
+          "no matching model": "No matching model",
+        };
+        const label = labels[decision.action] || decision.action;
+        return decision.next_check
+          ? label + " · " + date(decision.next_check)
+          : label;
+      }
+      async function update() {
+        try {
+          const response = await fetch("status.json", { cache: "no-store" });
+          if (!response.ok) throw Error();
+          const { enabled, updated, report } = await response.json();
+          summary.textContent =
+            (enabled ? "Scheduler active" : "Scheduler paused · Preview only") +
+            " · " +
+            (updated ? "Checked " + date(updated) : "Checking accounts…");
+          if (!report) return;
+          groups.replaceChildren();
+          for (const [key, title] of [
+            ["agy", "Antigravity"],
+            ["codex", "Codex"],
+          ]) {
+            const card = add(groups, "article", "");
+            add(card, "h2", title);
+            const provider = report.providers[key];
+            if (!provider) {
+              add(card, "p", report.errors[key] || "Waiting for provider");
+              continue;
+            }
+            add(card, "small", "Connected");
+            for (const group of provider.groups) {
+              const id = key + "/" + group.name,
+                d = report.decisions[id];
+              add(card, "h3", group.name);
+              add(card, "small", group.model || "No matching model");
+              for (const b of group.buckets) {
+                const block = add(card, "div", "", "bucket"),
+                  row = add(block, "div", "", "row");
+                add(
+                  row,
+                  "span",
+                  b.window === "5h" ? "Five-hour window" : "Weekly window",
+                );
+                add(
+                  row,
+                  "strong",
+                  (b.remaining_fraction * 100).toFixed(1) + "% left",
+                );
+                const bar = add(block, "progress", "");
+                bar.max = 1;
+                bar.value = b.remaining_fraction;
+                bar.setAttribute("aria-label", b.window + " remaining");
+                add(
+                  block,
+                  "small",
+                  Date.parse(b.reset_time) > 0
+                    ? "Resets " + date(b.reset_time)
+                    : "Reset time unknown",
+                );
+              }
+              add(card, "p", decisionText(d));
+              if (report.errors[id]) add(card, "p", report.errors[id]);
+            }
+            if (provider.credits)
+              add(
+                card,
+                "small",
+                "Reset credits available: " + provider.credits.availableCount,
+              );
+          }
+          document.querySelector("#warnings").textContent =
+            report.warnings.join(" ");
+        } catch {
+          summary.textContent = "Status unavailable · Reconnecting…";
+        } finally {
+          setTimeout(update, 5000);
+        }
+      }
+      update();
+    </script>
+  </body>
+</html>

@@ -1,7 +1,13 @@
 configuration:
+  terminal_debug:
+    name: "Anmeldeterminal debuggen"
+    description: "Verbindungen und WebSocket-Ereignisse im App-Protokoll anzeigen."
   mode:
-    name: "Betriebsmodus"
-    description: "Mit setup anmelden und geplante Aktionen prüfen. Mit run den Zeitplan aktivieren."
+    name: "Bisheriger Modus (0.2.x)"
+    description: "Für Updates übernommen. Der Scheduler-Schalter hat Vorrang."
+  scheduler_enabled:
+    name: "Scheduler aktivieren"
+    description: "Erlaubt das Starten von Quota-Fenstern. Konten und Vorschau sind jederzeit erreichbar."
   poll_interval_minutes:
     name: "Prüfintervall (Minuten)"
   retrigger_5h_on_expiry:

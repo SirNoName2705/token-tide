@@ -100,7 +100,7 @@ def error_text(exc):
     return str(exc) or type(exc).__name__
 
 
-def display(report, json_output):
+def display(report, json_output, *, compact=False):
     if json_output:
         print(report.model_dump_json(indent=2))
         return
@@ -110,21 +110,32 @@ def display(report, json_output):
         for group in snapshot.groups:
             key = f"{name}/{group.name}"
             d = report.decisions[key]
-            print(
-                f"{key} ({group.model or 'unknown model'}): {d.action} {d.next_check or ''}"
+            when = f" · {d.next_check:%Y-%m-%d %H:%M %Z}" if d.next_check else ""
+            error = f" · {report.errors[key]}" if key in report.errors else ""
+            sys.stdout.write(
+                f"{key} ({group.model or 'unknown model'}): {d.action}{when}{error}\n"
             )
-            for b in group.buckets:
-                print(
-                    f"  {b.window}: {b.remaining_fraction:.3%} remaining, resets {b.reset_time.astimezone()}"
+            for bucket in group.buckets:
+                reset = bucket.reset_time.astimezone()
+                timing = (
+                    f"resets {reset:%Y-%m-%d %H:%M %Z}"
+                    if reset.timestamp() > 0
+                    else "reset unknown"
+                )
+                sys.stdout.write(
+                    f"  {bucket.window}: {bucket.remaining_fraction:.1%} remaining · {timing}\n"
                 )
         if snapshot.credits:
             print(f"Codex reset credits: {snapshot.credits.availableCount} available")
+            if compact:
+                continue
             for credit in snapshot.credits.credits:
                 print(
                     f"  {credit.title} ({credit.status}) expires {credit.expiresAt.astimezone()}"
                 )
     for name, message in report.errors.items():
-        print(f"{name}: {message}", file=sys.stderr)
+        if name not in report.decisions:
+            sys.stderr.write(f"{name}: {message}\n")
 
 
 async def execute(config, command, *, dry_run=False, json_output=False):
@@ -139,14 +150,17 @@ async def execute(config, command, *, dry_run=False, json_output=False):
         display(report, json_output)
         if command != "daemon":
             return int(bool(report.errors))
-        now = time.time()
-        deadlines = [now + config.poll_interval_minutes * 60]
-        deadlines.extend(
-            d.next_check.timestamp()
-            for d in report.decisions.values()
-            if d.next_check and d.action in ("wait", "observe")
-        )
-        await asyncio.sleep(max(0, min(deadlines) - now))
+        await asyncio.sleep(max(0, next_poll(config, report) - time.time()))
+
+
+def next_poll(config, report):
+    deadlines = [time.time() + config.poll_interval_minutes * 60]
+    deadlines.extend(
+        decision.next_check.timestamp()
+        for decision in report.decisions.values()
+        if decision.next_check and decision.action in ("wait", "observe")
+    )
+    return min(deadlines)
 
 
 def main():

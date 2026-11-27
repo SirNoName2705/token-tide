@@ -1,5 +1,5 @@
 name: Token Tide
-version: "0.2.1"
+version: "0.3.0"
 slug: token_tide
 url: https://github.com/SirNoName2705/token-tide
 description: Monitor Antigravity and Codex quotas and schedule new usage windows around your day
@@ -10,7 +10,6 @@ init: true
 ingress: true
 ingress_port: 8099
 options:
-  mode: setup
   poll_interval_minutes: 15
   retrigger_5h_on_expiry: true
   retrigger_weekly_immediately: true
@@ -22,7 +21,9 @@ options:
     agy: ["*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
     codex: ["gpt-6-luna", "*-luna", "*-sol", "*"]
 schema:
-  mode: list(setup|run)
+  terminal_debug: bool?
+  mode: str?
+  scheduler_enabled: bool?
   poll_interval_minutes: int(1,)
   retrigger_5h_on_expiry: bool
   retrigger_weekly_immediately: bool

@@ -19,6 +19,7 @@ COPY README.md pyproject.toml uv.lock ./
 COPY src/ttide src/ttide
 RUN uv sync --locked --no-dev --no-editable && uv cache clean
 COPY --from=providers /usr/local/bin/ttyd /usr/local/bin/agy /usr/local/bin/codex /usr/local/bin/
+COPY icon.png haos/icon.png
 COPY haos/ haos/
 RUN chmod 755 haos/start haos/menu
 ENV PATH="/opt/ttide/.venv/bin:${PATH}" HOME=/data/home CODEX_HOME=/data/home/.codex XDG_STATE_HOME=/data/state PYTHONUNBUFFERED=1

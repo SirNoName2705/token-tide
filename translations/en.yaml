@@ -1,7 +1,13 @@
 configuration:
+  terminal_debug:
+    name: "Debug login terminal"
+    description: "Include terminal connection and WebSocket details in the app log."
   mode:
-    name: "Mode"
-    description: "Use setup to sign in and preview actions. Use run to activate the scheduler."
+    name: "Previous mode (0.2.x)"
+    description: "Kept for upgrades. The scheduler switch overrides this value."
+  scheduler_enabled:
+    name: "Enable scheduler"
+    description: "Allow Token Tide to start quota windows. Accounts and previews are always available."
   poll_interval_minutes:
     name: "Polling interval (minutes)"
   retrigger_5h_on_expiry:

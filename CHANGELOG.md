@@ -1,3 +1,10 @@
+## 0.3.0
+
+- View account quotas and sign in while the scheduler runs. New installations start paused.
+- Added optional Home Assistant quota sensors and a dashboard for both providers.
+- Show missing sign-ins promptly and keep previous scheduler settings on update.
+- Simplified HAOS installation instructions and quota logs.
+
 ## 0.2.1
 
 - Install the x86-64 app by adding the GitHub repository to the Home Assistant app store.

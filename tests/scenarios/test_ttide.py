@@ -1,3 +1,4 @@
+import asyncio
 import tempfile
 import unittest
 from datetime import datetime
@@ -119,6 +120,18 @@ class Cycle(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.groups[0].model, "flash-low")
         self.assertEqual(result.groups[0].buckets[0].remaining_fraction, 0.99948)
 
+    async def test_interactive_auth_prompt_stops_quota_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "agy"
+            binary.write_text(
+                "#!/bin/sh\n"
+                "echo 'Authentication required. Please visit the URL to log in:' >&2\n"
+                "exec sleep 30\n"
+            )
+            binary.chmod(0o755)
+            with self.assertRaisesRegex(RuntimeError, "Sign in to Antigravity"):
+                await asyncio.wait_for(providers.agy(str(binary), ["*"]), 2)
+
     async def test_single_turn_commands(self):
         for provider in ("agy", "codex"):
             with patch.object(providers, "run", AsyncMock()) as run:
@@ -159,6 +172,7 @@ esac
 while read -r line; do
 case "$line" in
   *'"initialize"'*) echo '{"id":1,"result":{}}' ;;
+  *'account/read'*) echo '{"id":0,"result":{"account":{"type":"chatgpt"}}}' ;;
   *'account/rateLimits/read'*) echo '{"id":2,"result":{"rateLimits":{"primary":{"windowDurationMins":300,"resetsAt":4070908800,"usedPercent":5}},"rateLimitResetCredits":{"availableCount":0,"credits":[]}}}' ;;
   *'model/list'*) echo '{"id":3,"result":{"data":[{"model":"tiny","supportedReasoningEfforts":[{"reasoningEffort":"low"}]}]}}' ;;
 esac

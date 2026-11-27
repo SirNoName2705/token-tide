@@ -9,15 +9,25 @@ from pydantic import BaseModel, Field
 from .models import Bucket, Credits, Group, Snapshot
 
 
-async def run(args, cwd=None, timeout=30):
+async def run(args, cwd=None, timeout=30, *, detect_login=False):
     proc = await asyncio.create_subprocess_exec(
         *args,
         cwd=cwd,
         stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.PIPE if detect_login else asyncio.subprocess.DEVNULL,
+        stdin=asyncio.subprocess.DEVNULL,
     )
+
+    async def read_errors():
+        if detect_login:
+            async for line in proc.stderr:
+                if line.startswith(b"Authentication required."):
+                    raise RuntimeError("Sign in to Antigravity")
+
     try:
-        output, _ = await asyncio.wait_for(proc.communicate(), timeout)
+        async with asyncio.timeout(timeout):
+            output, _ = await asyncio.gather(proc.stdout.read(), read_errors())
+            await proc.wait()
         if proc.returncode:
             raise RuntimeError(f"{Path(args[0]).name} exited with {proc.returncode}")
         return output.decode()
@@ -53,7 +63,9 @@ class Usage(BaseModel):
 
 async def agy(binary, patterns):
     data = Usage.model_validate_json(
-        await run([binary, "-p", "/usage", "--output-format", "json"])
+        await run(
+            [binary, "-p", "/usage", "--output-format", "json"], detect_login=True
+        )
     )
     catalog = []
     for line in (await run([binary, "models"])).splitlines():
@@ -148,6 +160,9 @@ async def codex(binary, patterns):
                 {"clientInfo": {"name": "ttide", "version": "0.1"}, "capabilities": {}},
             )
             await send(Rpc(jsonrpc="2.0", method="initialized"))
+            account = await request(0, "account/read", {"refreshToken": False})
+            if account.get("account") is None:
+                raise RuntimeError("Sign in to Codex")
             limits = Limits.model_validate(
                 await request(2, "account/rateLimits/read", None)
             )

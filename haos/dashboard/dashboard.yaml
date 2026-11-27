@@ -1,0 +1,23 @@
+title: Token Tide
+views:
+  - title: Quotas
+    path: quotas
+    cards:
+      - type: entities
+        title: Antigravity
+        entities:
+          - entity: sensor.token_tide_agy_5h
+            name: Five-hour
+          - entity: sensor.token_tide_agy_weekly
+            name: Weekly
+          - entity: sensor.token_tide_agy_next_trigger
+            name: Next planned trigger
+      - type: entities
+        title: Codex
+        entities:
+          - entity: sensor.token_tide_codex_5h
+            name: Five-hour
+          - entity: sensor.token_tide_codex_weekly
+            name: Weekly
+          - entity: sensor.token_tide_codex_next_trigger
+            name: Next planned trigger
