@@ -1,0 +1,55 @@
+import os
+import re
+import tomllib
+from datetime import time
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+class Settings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Target(Settings):
+    time: time
+    desired_remaining: int = Field(ge=0, le=18000)
+    hold_before: int = Field(ge=0, lt=86400)
+
+    @field_validator("desired_remaining", "hold_before", mode="before")
+    @classmethod
+    def seconds(cls, value):
+        match = re.fullmatch(r"(\d+)([hm])", str(value))
+        if not match:
+            raise ValueError("use a duration such as 1h or 30m")
+        return int(match[1]) * {"h": 3600, "m": 60}[match[2]]
+
+
+class Paths(Settings):
+    agy_bin: str = "agy"
+    codex_bin: str = "codex"
+
+
+class Preferences(Settings):
+    agy: list[str] = ["*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
+    codex: list[str] = ["gpt-6-luna", "*-luna", "*-sol", "*"]
+
+
+class Config(Settings):
+    paths: Paths = Paths()
+    preferences: Preferences = Preferences()
+    targets: list[Target] = [
+        Target(time="09:00", desired_remaining="1h", hold_before="3h")
+    ]
+    poll_interval_minutes: int = Field(default=15, gt=0)
+    retrigger_5h_on_expiry: bool = True
+    retrigger_weekly_immediately: bool = True
+
+
+def xdg(variable, fallback):
+    return Path(os.environ.get(variable) or Path.home() / fallback) / "ttide"
+
+
+def read_config(path):
+    with path.open("rb") as stream:
+        return Config.model_validate(tomllib.load(stream))

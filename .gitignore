@@ -1,0 +1,36 @@
+# Python & Packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDEs
+.idea/
+.vscode/
+
+# Logs, Local Runtime State & User Config (Public-Repo Safety!)
+logs/
+*.log
+config.local.*
+config.toml
+state.json
+.state/
+data/
+
+# Never commit proprietary CLI binaries or auth credentials!
+bin/
+agy
+codex
+*token*.json
+*auth*.json
+*.pem
+*.key
+.env

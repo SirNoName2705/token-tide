@@ -1,0 +1,12 @@
+poll_interval_minutes = 15
+retrigger_5h_on_expiry = true
+retrigger_weekly_immediately = true
+targets = [{ time = "09:00", desired_remaining = "1h", hold_before = "3h" }]
+
+[paths]
+agy_bin = "agy"
+codex_bin = "codex"
+
+[preferences]
+agy = ["*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
+codex = ["gpt-6-luna", "*-luna", "*-sol", "*"]
