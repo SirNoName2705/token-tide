@@ -279,12 +279,32 @@
               add(card, "p", decisionText(d));
               if (report.errors[id]) add(card, "p", report.errors[id]);
             }
-            if (provider.credits)
+            if (provider.credits?.credits.length) {
+              const credits = add(card, "details", "");
+              add(
+                credits,
+                "summary",
+                "Reset credits available: " + provider.credits.availableCount,
+              );
+              const list = add(credits, "ul", "");
+              for (const credit of provider.credits.credits) {
+                add(
+                  list,
+                  "li",
+                  credit.title +
+                    " · " +
+                    credit.status +
+                    " · Expires " +
+                    date(credit.expiresAt),
+                );
+              }
+            } else if (provider.credits) {
               add(
                 card,
                 "small",
                 "Reset credits available: " + provider.credits.availableCount,
               );
+            }
           }
           document.querySelector("#warnings").textContent =
             report.warnings.join(" ");

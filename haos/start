@@ -4,7 +4,6 @@ umask 077
 mkdir -p "$HOME" "$CODEX_HOME" "$XDG_STATE_HOME" /tmp/ttide-login /run/ttide-web
 chmod 755 /run/ttide-web
 cd /tmp/ttide-login
-rm -f /run/ttide-web/status.json
 children=()
 cleanup() {
     trap - EXIT TERM INT
@@ -13,7 +12,7 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 0' TERM INT
-terminal_log_level=$(python /opt/ttide/haos/app.py --terminal-log-level)
+terminal_log_level=$(python /opt/ttide/haos/app.py --prepare)
 nginx -c /opt/ttide/haos/nginx.conf -g 'daemon off;' &
 children+=($!)
 ttyd -i lo -p 7681 -b /accounts -d "$terminal_log_level" -W -m 1 /opt/ttide/haos/menu &

@@ -47,7 +47,6 @@ async def serve(options):
     refresh = asyncio.Event()
     asyncio.get_running_loop().add_signal_handler(signal.SIGUSR1, refresh.set)
     (WEB / "service.pid").write_text(str(os.getpid()))
-    publish(options)
     interval = options.poll_interval_minutes * 60
     previous = None
     deadline = 0
@@ -79,7 +78,8 @@ async def serve(options):
 if __name__ == "__main__":
     try:
         options = Options.model_validate_json(Path("/data/options.json").read_bytes())
-        if sys.argv[1:] == ["--terminal-log-level"]:
+        if sys.argv[1:] == ["--prepare"]:
+            publish(options)
             print(7 if options.terminal_debug else 3)
             sys.exit(0)
         print("Scheduler active." if options.enabled else "Scheduler paused.")
