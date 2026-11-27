@@ -39,9 +39,9 @@ Open the app store and look for **Token Tide** under local apps. If needed, chec
 
 The optional package adds three read-only sensors per provider. Five-hour and weekly percentages show the lowest remaining quota across that provider’s model groups. The timestamp shows the earliest planned trigger among groups that are waiting. It is unknown while paused or when no future trigger is planned. Sensors read the app’s latest snapshot once per minute.
 
-1. Enable [Home Assistant packages](https://www.home-assistant.io/docs/configuration/packages/) and copy [sensors.yaml](https://github.com/SirNoName2705/token-tide/blob/main/haos/dashboard/sensors.yaml) into your packages directory as `token_tide.yaml`. In the resource URL, use the **Hostname** shown on the app’s Info tab if yours differs.
+1. Open **Web UI → Home Assistant dashboard** and download both files. Enable [Home Assistant packages](https://www.home-assistant.io/docs/configuration/packages/) and copy the sensor package into your packages directory as `token_tide.yaml`. In the resource URL, use the **Hostname** shown on the app’s Info tab if yours differs.
 2. Check the Home Assistant configuration and restart Core. Under **Developer tools → States**, look for `sensor.token_tide_`. A signed-out provider shows as unavailable.
-3. Create an empty dashboard under **Settings → Dashboards**. In its raw configuration editor, paste [dashboard.yaml](https://github.com/SirNoName2705/token-tide/blob/main/haos/dashboard/dashboard.yaml) and save.
+3. Create an empty dashboard under **Settings → Dashboards**. In its raw configuration editor, paste the contents of the downloaded dashboard configuration and save.
 
 ## Troubleshoot logs
 

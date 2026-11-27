@@ -12,3 +12,5 @@
 !haos/app.py
 !haos/nginx.conf
 !icon.png
+!haos/dashboard/
+!haos/dashboard/*.yaml
