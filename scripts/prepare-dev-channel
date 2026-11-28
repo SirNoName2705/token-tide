@@ -25,8 +25,8 @@ sed -i -e 's/^name: Token Tide$/name: Token Tide (Dev)/' \
 sed -i 's/036b4f97-token-tide:/036b4f97-token-tide-dev:/' "$stage/app/haos/dashboard/sensors.yaml"
 sed -i '1c# Token Tide (Dev)\n\nDevelopment channel. This app has separate accounts and settings. Pause the stable scheduler before enabling Dev for the same accounts.' "$stage/app/README.md"
 sed -i 's@/blob/main/DOCS.md@/blob/main/token_tide_dev/DOCS.md@g' "$stage/app/README.md"
-sed -i 's/Install **Token Tide**/Install **Token Tide (Dev)**/g' "$stage/app/README.md"
-sed -i 's/Find **Token Tide**/Find **Token Tide (Dev)**/g' "$stage/app/DOCS.md"
+sed -i 's/Install [*][*]Token Tide[*][*]/Install **Token Tide (Dev)**/g' "$stage/app/README.md"
+sed -i 's/Find [*][*]Token Tide[*][*]/Find **Token Tide (Dev)**/g' "$stage/app/DOCS.md"
 printf '%s\n' "$commit" >"$stage/app/SOURCE_COMMIT"
 rsync -a --delete "$stage/app/" token_tide_dev/
 printf 'Prepared Token Tide (Dev) %s from %s\n' "$version" "$commit"
