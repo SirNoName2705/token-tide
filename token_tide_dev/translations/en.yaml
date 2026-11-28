@@ -25,8 +25,10 @@ configuration:
         description: "Local time in Home Assistant, e.g. 09:00."
       desired_remaining:
         name: "Time remaining at target"
+        description: "Hours (0–5) or minutes, e.g. 2, 2h or 30m."
       hold_before:
         name: "Hold before planned start"
+        description: "Less than 24 hours. A number without a unit means hours."
   preferences:
     name: "Preferred models"
     description: "List model patterns in priority order."

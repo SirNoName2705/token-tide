@@ -206,6 +206,7 @@
         return new Date(value).toLocaleString(undefined, {
           dateStyle: "medium",
           timeStyle: "short",
+          hourCycle: "h23",
         });
       }
       function decisionText(decision) {
@@ -233,6 +234,7 @@
             " · " +
             (updated ? "Checked " + date(updated) : "Checking accounts…");
           if (!report) return;
+          const creditsExpanded = !!groups.querySelector("details[open]");
           groups.replaceChildren();
           for (const [key, title] of [
             ["agy", "Antigravity"],
@@ -285,6 +287,7 @@
             }
             if (provider.credits?.credits.length) {
               const credits = add(card, "details", "");
+              credits.open = creditsExpanded;
               add(
                 credits,
                 "summary",
