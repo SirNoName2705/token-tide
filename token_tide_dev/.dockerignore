@@ -1,0 +1,16 @@
+**
+!README.md
+!pyproject.toml
+!uv.lock
+!src/
+!src/ttide/
+!src/ttide/*.py
+!haos/
+!haos/start
+!haos/index.html
+!haos/menu
+!haos/app.py
+!haos/nginx.conf
+!icon.png
+!haos/dashboard/
+!haos/dashboard/*.yaml

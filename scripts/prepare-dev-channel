@@ -1,0 +1,32 @@
+#!/bin/sh
+# Run on main after fetching origin/dev. Only the generated Dev app is replaced.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+[ "$(git branch --show-current)" = main ] || { echo 'Run on main.' >&2; exit 1; }
+[ -z "$(git status --porcelain -- token_tide_dev)" ] || { echo 'Dev app has local changes.' >&2; exit 1; }
+
+commit=$(git rev-parse --verify 'origin/dev^{commit}')
+stage=$(mktemp -d)
+trap 'rm -r "$stage"' EXIT
+git archive --format=tar -o "$stage/source.tar" "$commit" -- \
+  .dockerignore Dockerfile config.yaml icon.png CHANGELOG.md DOCS.md README.md haos translations \
+  pyproject.toml uv.lock src/ttide
+mkdir "$stage/app"
+tar -xf "$stage/source.tar" -C "$stage/app"
+manifest="$stage/app/config.yaml"
+base=$(sed -n 's/^version: "\([0-9][0-9.]*\)"$/\1/p' "$manifest")
+[ -n "$base" ] || { echo 'Expected a numeric app version.' >&2; exit 1; }
+grep -qx 'slug: token_tide' "$manifest"
+version="$base-dev.$(git rev-list --count "$commit")"
+sed -i -e 's/^name: Token Tide$/name: Token Tide (Dev)/' \
+  -e "s/^version: .*/version: \"$version\"/" \
+  -e 's/^slug: token_tide$/slug: token_tide_dev\nstage: experimental/' "$manifest"
+# Dashboard sensors use the hostname assigned by the existing GitHub repository.
+sed -i 's/036b4f97-token-tide:/036b4f97-token-tide-dev:/' "$stage/app/haos/dashboard/sensors.yaml"
+sed -i '1c# Token Tide (Dev)\n\nDevelopment channel. This app has separate accounts and settings. Pause the stable scheduler before enabling Dev for the same accounts.' "$stage/app/README.md"
+sed -i 's@/blob/main/DOCS.md@/blob/main/token_tide_dev/DOCS.md@g' "$stage/app/README.md"
+sed -i 's/Install **Token Tide**/Install **Token Tide (Dev)**/g' "$stage/app/README.md"
+sed -i 's/Find **Token Tide**/Find **Token Tide (Dev)**/g' "$stage/app/DOCS.md"
+printf '%s\n' "$commit" >"$stage/app/SOURCE_COMMIT"
+rsync -a --delete "$stage/app/" token_tide_dev/
+printf 'Prepared Token Tide (Dev) %s from %s\n' "$version" "$commit"

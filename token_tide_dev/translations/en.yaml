@@ -1,0 +1,37 @@
+configuration:
+  terminal_debug:
+    name: "Debug login terminal"
+    description: "Include terminal connection and WebSocket details in the app log."
+  mode:
+    name: "Previous mode (0.2.x)"
+    description: "Kept for upgrades. The scheduler switch overrides this value."
+  scheduler_enabled:
+    name: "Enable scheduler"
+    description: "Allow Token Tide to start quota windows. Accounts and previews are always available."
+  poll_interval_minutes:
+    name: "Polling interval (minutes)"
+  retrigger_5h_on_expiry:
+    name: "Start a new five-hour window after expiry"
+  retrigger_weekly_immediately:
+    name: "Start a new weekly window immediately"
+  targets:
+    name: "Schedule targets"
+    fields:
+      provider:
+        name: "Provider"
+        description: "All is the default. Targets for agy or codex replace the shared targets for that provider."
+      time:
+        name: "Target time"
+        description: "Local time in Home Assistant, e.g. 09:00."
+      desired_remaining:
+        name: "Time remaining at target"
+      hold_before:
+        name: "Hold before planned start"
+  preferences:
+    name: "Preferred models"
+    description: "List model patterns in priority order."
+    fields:
+      agy:
+        name: "Antigravity"
+      codex:
+        name: "Codex"

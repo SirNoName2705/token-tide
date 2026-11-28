@@ -1,0 +1,37 @@
+configuration:
+  terminal_debug:
+    name: "Anmeldeterminal debuggen"
+    description: "Verbindungen und WebSocket-Ereignisse im App-Protokoll anzeigen."
+  mode:
+    name: "Bisheriger Modus (0.2.x)"
+    description: "Für Updates übernommen. Der Scheduler-Schalter hat Vorrang."
+  scheduler_enabled:
+    name: "Scheduler aktivieren"
+    description: "Erlaubt das Starten von Quota-Fenstern. Konten und Vorschau sind jederzeit erreichbar."
+  poll_interval_minutes:
+    name: "Prüfintervall (Minuten)"
+  retrigger_5h_on_expiry:
+    name: "Nach Ablauf ein neues Fünfstundenfenster starten"
+  retrigger_weekly_immediately:
+    name: "Neues Wochenfenster sofort starten"
+  targets:
+    name: "Zeitplanziele"
+    fields:
+      provider:
+        name: "Anbieter"
+        description: "all gilt als Vorgabe. Eigene Ziele für agy oder codex ersetzen die Vorgabe für diesen Anbieter."
+      time:
+        name: "Zielzeit"
+        description: "Ortszeit in Home Assistant, z. B. 09:00."
+      desired_remaining:
+        name: "Restzeit zum Zielzeitpunkt"
+      hold_before:
+        name: "Wartezeit vor dem geplanten Start"
+  preferences:
+    name: "Bevorzugte Modelle"
+    description: "Modellmuster in der gewünschten Reihenfolge angeben."
+    fields:
+      agy:
+        name: "Antigravity"
+      codex:
+        name: "Codex"

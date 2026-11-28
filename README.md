@@ -12,6 +12,8 @@ Install Token Tide through the Home Assistant app store using the repository URL
 https://github.com/SirNoName2705/token-tide
 ```
 
+The same repository also offers **Token Tide (Dev)**. Install Dev to try upcoming changes. It has its own settings and sign-ins. Pause the stable scheduler before enabling Dev for the same accounts.
+
 Follow the [installation, migration and update guide](DOCS.md).
 
 ## Standalone CLI

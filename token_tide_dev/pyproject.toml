@@ -1,0 +1,19 @@
+[project]
+name = "ttide"
+version = "0.1.0"
+description = "Local quota scheduler for Antigravity and Codex"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.10,<3",
+]
+
+[project.scripts]
+ttide = "ttide.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/ttide", "tests/scenarios", "config.example.toml", "uv.lock"]

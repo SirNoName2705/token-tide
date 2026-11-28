@@ -1,0 +1,72 @@
+# Copy into config/packages/token_tide.yaml with packages enabled.
+rest:
+  - resource: http://036b4f97-token-tide-dev:8100/status.json
+    scan_interval: 60
+    timeout: 5
+    sensor:
+      - name: token_tide_agy_5h
+        unique_id: token_tide_agy_5h
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: >-
+          {% set groups = (value_json.report or {}).get('providers', {}).get('agy', {}).get('groups', []) %}
+          {% set levels = groups | map(attribute='buckets') | sum(start=[]) | selectattr('window', 'eq', '5h') | map(attribute='remaining_fraction') | list %}
+          {{ ((levels | min) * 100) | round(1) if levels else none }}
+        availability: >-
+          {{ 'agy' in (value_json.report or {}).get('providers', {}) }}
+      - name: token_tide_agy_weekly
+        unique_id: token_tide_agy_weekly
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: >-
+          {% set groups = (value_json.report or {}).get('providers', {}).get('agy', {}).get('groups', []) %}
+          {% set levels = groups | map(attribute='buckets') | sum(start=[]) | selectattr('window', 'eq', 'weekly') | map(attribute='remaining_fraction') | list %}
+          {{ ((levels | min) * 100) | round(1) if levels else none }}
+        availability: >-
+          {{ 'agy' in (value_json.report or {}).get('providers', {}) }}
+      - name: token_tide_agy_next_trigger
+        unique_id: token_tide_agy_next_trigger
+        device_class: timestamp
+        value_template: >-
+          {% set times = namespace(values=[]) %}
+          {% for key, decision in (value_json.report or {}).get('decisions', {}).items() %}
+            {% if key.startswith('agy/') and decision.action == 'wait' and decision.next_check and value_json.enabled %}
+              {% set times.values = times.values + [as_timestamp(decision.next_check)] %}
+            {% endif %}
+          {% endfor %}
+          {{ as_datetime(times.values | min).isoformat() if times.values else none }}
+        availability: >-
+          {{ 'agy' in (value_json.report or {}).get('providers', {}) }}
+      - name: token_tide_codex_5h
+        unique_id: token_tide_codex_5h
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: >-
+          {% set groups = (value_json.report or {}).get('providers', {}).get('codex', {}).get('groups', []) %}
+          {% set levels = groups | map(attribute='buckets') | sum(start=[]) | selectattr('window', 'eq', '5h') | map(attribute='remaining_fraction') | list %}
+          {{ ((levels | min) * 100) | round(1) if levels else none }}
+        availability: >-
+          {{ 'codex' in (value_json.report or {}).get('providers', {}) }}
+      - name: token_tide_codex_weekly
+        unique_id: token_tide_codex_weekly
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: >-
+          {% set groups = (value_json.report or {}).get('providers', {}).get('codex', {}).get('groups', []) %}
+          {% set levels = groups | map(attribute='buckets') | sum(start=[]) | selectattr('window', 'eq', 'weekly') | map(attribute='remaining_fraction') | list %}
+          {{ ((levels | min) * 100) | round(1) if levels else none }}
+        availability: >-
+          {{ 'codex' in (value_json.report or {}).get('providers', {}) }}
+      - name: token_tide_codex_next_trigger
+        unique_id: token_tide_codex_next_trigger
+        device_class: timestamp
+        value_template: >-
+          {% set times = namespace(values=[]) %}
+          {% for key, decision in (value_json.report or {}).get('decisions', {}).items() %}
+            {% if key.startswith('codex/') and decision.action == 'wait' and decision.next_check and value_json.enabled %}
+              {% set times.values = times.values + [as_timestamp(decision.next_check)] %}
+            {% endif %}
+          {% endfor %}
+          {{ as_datetime(times.values | min).isoformat() if times.values else none }}
+        availability: >-
+          {{ 'codex' in (value_json.report or {}).get('providers', {}) }}
