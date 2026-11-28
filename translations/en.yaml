@@ -17,6 +17,9 @@ configuration:
   targets:
     name: "Schedule targets"
     fields:
+      provider:
+        name: "Provider"
+        description: "All is the default. Targets for agy or codex replace the shared targets for that provider."
       time:
         name: "Target time"
         description: "Local time in Home Assistant, e.g. 09:00."

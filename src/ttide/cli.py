@@ -5,6 +5,7 @@ import os
 import sys
 import time
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -12,7 +13,7 @@ from pydantic import ValidationError
 from . import providers
 from .config import read_config, xdg
 from .logger import logger, setup
-from .models import Report, State
+from .models import PlannedWindow, Report, State
 from .scheduler import FIVE_HOURS, WEEK, calendar, decide
 
 
@@ -39,8 +40,18 @@ async def cycle(config, directory, write):
             State.model_validate_json(path.read_bytes()) if path.exists() else State()
         )
         report = Report()
-        slots, report.warnings = calendar(config, int(time.time()))
+        checked_at = int(time.time())
         for name, fetch in (("agy", providers.agy), ("codex", providers.codex)):
+            slots, warnings = calendar(config, checked_at, name)
+            report.warnings.extend(f"{name}: {warning}" for warning in warnings)
+            for slot in slots:
+                end = slot.start + FIVE_HOURS
+                if end > checked_at:
+                    report.planned_windows[name] = PlannedWindow(
+                        start=datetime.fromtimestamp(slot.start).astimezone(),
+                        end=datetime.fromtimestamp(end).astimezone(),
+                    )
+                    break
             try:
                 binary = os.path.expanduser(getattr(config.paths, f"{name}_bin"))
                 if "/" in binary:

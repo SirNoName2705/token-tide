@@ -48,7 +48,13 @@ class Decision(BaseModel):
     next_check: datetime | None = None
 
 
+class PlannedWindow(BaseModel):
+    start: AwareDatetime
+    end: AwareDatetime
+
+
 class Report(BaseModel):
+    planned_windows: dict[str, PlannedWindow] = {}
     providers: dict[str, Snapshot] = {}
     decisions: dict[str, Decision] = {}
     errors: dict[str, str] = {}

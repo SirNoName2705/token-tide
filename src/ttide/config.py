@@ -3,6 +3,7 @@ import re
 import tomllib
 from datetime import time
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -12,6 +13,7 @@ class Settings(BaseModel):
 
 
 class Target(Settings):
+    provider: Literal["all", "agy", "codex"] = "all"
     time: time
     desired_remaining: int = Field(ge=0, le=18000)
     hold_before: int = Field(ge=0, lt=86400)

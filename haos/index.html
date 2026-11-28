@@ -240,6 +240,10 @@
           ]) {
             const card = add(groups, "article", "");
             add(card, "h2", title);
+            const plan = report.planned_windows?.[key];
+            if (plan) {
+              add(card, "p", "Planned five-hour window: " + date(plan.start) + " – " + date(plan.end));
+            }
             const provider = report.providers[key];
             if (!provider) {
               add(card, "p", report.errors[key] || "Waiting for provider");

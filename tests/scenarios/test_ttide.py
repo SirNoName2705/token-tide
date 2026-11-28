@@ -82,6 +82,38 @@ class Scheduling(unittest.TestCase):
 
 
 class Cycle(unittest.IsolatedAsyncioTestCase):
+    async def test_provider_target_override_in_preview(self):
+        shared = Target(time="10:00", desired_remaining="2h", hold_before="3h")
+        custom = Target(
+            provider="agy", time="12:00", desired_remaining="2h", hold_before="3h"
+        )
+        now = stamp("06:30")
+        expired = Snapshot(groups=[group(now - 18001, windows=("5h",))])
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("ttide.cli.time.time", return_value=now),
+            patch.object(providers, "agy", AsyncMock(return_value=expired)),
+            patch.object(providers, "codex", AsyncMock(return_value=expired)),
+            patch.object(providers, "trigger", AsyncMock()) as trigger,
+        ):
+            for targets, agy_start, agy_end in (
+                ([shared], "07:00", "12:00"),
+                ([shared, custom], "09:00", "14:00"),
+            ):
+                report = await cycle(Config(targets=targets), Path(tmp), False)
+                self.assertFalse(report.warnings)
+                for name, start, end in (
+                    ("agy", agy_start, agy_end),
+                    ("codex", "07:00", "12:00"),
+                ):
+                    window = report.planned_windows[name]
+                    self.assertEqual(window.start.timestamp(), stamp(start))
+                    self.assertEqual(window.end.timestamp(), stamp(end))
+                    decision = report.decisions[f"{name}/one"]
+                    self.assertEqual(decision.action, "wait")
+                    self.assertEqual(decision.next_check, window.start)
+            trigger.assert_not_awaited()
+
     async def test_repeated_tick_and_dry_run(self):
         now = stamp("12:00")
         snapshot = Snapshot(groups=[group(now)])

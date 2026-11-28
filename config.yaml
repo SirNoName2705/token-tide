@@ -29,6 +29,7 @@ schema:
   retrigger_weekly_immediately: bool
   targets:
     - time: str
+      provider: list(all|agy|codex)?
       desired_remaining: str
       hold_before: str
   preferences:

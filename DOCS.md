@@ -19,6 +19,10 @@ Token Tide runs on x86-64 Home Assistant OS. New installations start with the sc
 
 Under **Configuration**, set the polling interval and target times. For example, a target of `09:00` with `1h` remaining in the previous window gives an ideal start of 05:00 in the Home Assistant time zone. A hold of `3h` reserves the three hours before that start. Save changes and restart the app.
 
+Each target can apply to **all**, **agy** (Antigravity) or **codex**. A provider uses its own targets when present and otherwise uses the shared targets. Existing entries apply to both providers. Keep a shared target if you want a fallback. With no applicable targets, the scheduler follows the expiry settings without a target hold.
+
+For example, keep a shared target of **10:00** with **2h** remaining and **3h** hold. Add an **agy** target of **12:00** with the same durations. Codex then plans **07:00–12:00**, and Antigravity **09:00–14:00**. The overview shows the planned window alongside the reset actually reported by each model group.
+
 After checking the preview, stop any other Token Tide instance for these accounts and disable its automatic start. Under **Configuration**, show unused optional options if needed. Turn on **Enable scheduler**, save, and restart. Token Tide checks immediately and may send a minimal prompt when a window is due. Enable **Start on boot** for continuous operation. Check the app log for scheduling decisions. To sign in again, open **Manage accounts** at any time.
 
 ## Update or switch installations

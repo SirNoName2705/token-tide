@@ -14,13 +14,17 @@ class Slot(NamedTuple):
     label: str
 
 
-def calendar(config, now):
+def calendar(config, now, provider="all"):
     """Resolve local wall-clock targets, then do window arithmetic in elapsed seconds."""
     day = datetime.fromtimestamp(now).date()
     slots = []
     warnings = set()
+    targets = [target for target in config.targets if target.provider == provider]
+    if not targets:
+        targets = [target for target in config.targets if target.provider == "all"]
+    targets.sort(key=lambda target: target.time)
     for offset in range(-2, 10):
-        for target in sorted(config.targets, key=lambda t: t.time):
+        for target in targets:
             at = datetime.combine(day + timedelta(days=offset), target.time)
             start = int(at.timestamp()) + target.desired_remaining - FIVE_HOURS
             if slots and start < slots[-1].start + FIVE_HOURS:

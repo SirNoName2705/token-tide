@@ -1,5 +1,7 @@
 ## 0.3.0
 
+- Set separate schedule targets for Antigravity and Codex and preview their planned windows.
+
 - View account quotas and sign in while the scheduler runs. New installations start paused.
 - Added optional Home Assistant quota sensors and a dashboard for both providers.
 - Show missing sign-ins promptly and keep previous scheduler settings on update.

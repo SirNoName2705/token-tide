@@ -17,6 +17,9 @@ configuration:
   targets:
     name: "Zeitplanziele"
     fields:
+      provider:
+        name: "Anbieter"
+        description: "all gilt als Vorgabe. Eigene Ziele für agy oder codex ersetzen die Vorgabe für diesen Anbieter."
       time:
         name: "Zielzeit"
         description: "Ortszeit in Home Assistant, z. B. 09:00."
