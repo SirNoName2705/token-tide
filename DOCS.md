@@ -52,3 +52,12 @@ The optional package adds three read-only sensors per provider. Five-hour and we
 The app log records quota decisions and provider errors. For login-terminal connection details, enable **Debug login terminal** in the optional configuration settings and restart the app. Disable it after collecting the relevant entries.
 
 If Home Assistant shows **Failed to fetch** above the log, select **Refresh** in the log viewer. Open the app’s Web UI to check the time of the last quota reading. If the error recurs, note the time, whether the app was restarting, and the matching Supervisor log entries.
+
+### Native Home Assistant sensors
+
+The companion token-tide-ha integration reads the same status snapshot on port
+8100. Confirm the discovered app under Devices & services or enter its internal
+hostname from the app Info tab. Before adding it, record the old entity IDs,
+remove the six Token Tide REST sensor definitions and restart Home Assistant.
+See the integration README for migration and optional dashboard setup. Pause
+one scheduler when Stable and Dev share provider accounts.

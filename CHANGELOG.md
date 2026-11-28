@@ -1,3 +1,7 @@
+## 0.3.1
+
+- Advertise the read-only status endpoint to the Token Tide Home Assistant integration.
+
 ## 0.3.0
 
 - Set separate schedule targets for Antigravity and Codex and preview their planned windows.
