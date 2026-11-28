@@ -21,10 +21,10 @@ class Target(Settings):
     @field_validator("desired_remaining", "hold_before", mode="before")
     @classmethod
     def seconds(cls, value):
-        match = re.fullmatch(r"(\d+)([hm])", str(value))
+        match = re.fullmatch(r"(\d+)([hm]?)", str(value))
         if not match:
             raise ValueError("use a duration such as 1h or 30m")
-        return int(match[1]) * {"h": 3600, "m": 60}[match[2]]
+        return int(match[1]) * (60 if match[2] == "m" else 3600)
 
 
 class Paths(Settings):

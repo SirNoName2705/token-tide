@@ -25,8 +25,10 @@ configuration:
         description: "Ortszeit in Home Assistant, z. B. 09:00."
       desired_remaining:
         name: "Restzeit zum Zielzeitpunkt"
+        description: "Stunden (0–5) oder Minuten, z. B. 2, 2h oder 30m."
       hold_before:
         name: "Wartezeit vor dem geplanten Start"
+        description: "Unter 24 Stunden. Ohne Einheit gilt die Eingabe als Stunden."
   preferences:
     name: "Bevorzugte Modelle"
     description: "Modellmuster in der gewünschten Reihenfolge angeben."

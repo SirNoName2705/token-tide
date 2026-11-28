@@ -85,7 +85,7 @@ class Cycle(unittest.IsolatedAsyncioTestCase):
     async def test_provider_target_override_in_preview(self):
         shared = Target(time="10:00", desired_remaining="2h", hold_before="3h")
         custom = Target(
-            provider="agy", time="12:00", desired_remaining="2h", hold_before="3h"
+            provider="agy", time="12:00", desired_remaining="2", hold_before="3"
         )
         now = stamp("06:30")
         expired = Snapshot(groups=[group(now - 18001, windows=("5h",))])
