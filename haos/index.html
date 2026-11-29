@@ -117,13 +117,6 @@
         cursor: pointer;
         width: fit-content;
       }
-      details p {
-        max-width: 55ch;
-      }
-      details a {
-        color: var(--accent);
-        margin-right: 1rem;
-      }
       h2,
       h3,
       p {
@@ -160,17 +153,6 @@
       <p id="summary" role="status">Checking scheduler status…</p>
       <section id="groups" aria-label="Provider quotas"></section>
       <p id="warnings"></p>
-      <details>
-        <summary>Home Assistant dashboard</summary>
-        <p>
-          Download the sensor package and dashboard configuration. Follow “Add
-          quota sensors” in the app’s Documentation tab to install them.
-        </p>
-        <a href="dashboard/sensors.yaml" download="token_tide.yaml"
-          >Sensor package</a
-        >
-        <a href="dashboard/dashboard.yaml" download>Dashboard configuration</a>
-      </details>
       <dialog aria-labelledby="account-title">
         <div class="row">
           <h2 id="account-title">Provider accounts</h2>
@@ -257,7 +239,10 @@
                 d = report.decisions[id];
               add(card, "h3", group.name);
               add(card, "small", group.model || "No matching model");
-              for (const b of group.buckets) {
+              const buckets = [...group.buckets].sort(
+                (a, b) => Number(b.window === "5h") - Number(a.window === "5h"),
+              );
+              for (const b of buckets) {
                 const block = add(card, "div", "", "bucket"),
                   row = add(block, "div", "", "row");
                 add(

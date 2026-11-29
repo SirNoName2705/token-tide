@@ -1,3 +1,8 @@
+## 0.3.2
+
+- Show the five-hour window first in every quota group.
+- Remove the Home Assistant dashboard downloads from the Web UI.
+
 ## 0.3.1
 
 - Advertise the read-only status endpoint to the Token Tide Home Assistant integration.
