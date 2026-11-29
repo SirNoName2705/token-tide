@@ -28,5 +28,5 @@ sed -i 's@/blob/main/DOCS.md@/blob/main/token_tide_dev/DOCS.md@g' "$stage/app/RE
 sed -i 's/Install [*][*]Token Tide[*][*]/Install **Token Tide (Dev)**/g' "$stage/app/README.md"
 sed -i 's/Find [*][*]Token Tide[*][*]/Find **Token Tide (Dev)**/g' "$stage/app/DOCS.md"
 printf '%s\n' "$commit" >"$stage/app/SOURCE_COMMIT"
-rsync -a --delete "$stage/app/" token_tide_dev/
+rsync -a --checksum --delete "$stage/app/" token_tide_dev/
 printf 'Prepared Token Tide (Dev) %s from %s\n' "$version" "$commit"
