@@ -1,5 +1,5 @@
 name: Token Tide (Dev)
-version: "0.3.0-dev.12"
+version: "0.3.2-dev.14"
 slug: token_tide_dev
 stage: experimental
 url: https://github.com/SirNoName2705/token-tide
@@ -9,6 +9,7 @@ startup: application
 boot: auto
 init: true
 ingress: true
+discovery: [token_tide]
 ingress_port: 8099
 options:
   poll_interval_minutes: 15
