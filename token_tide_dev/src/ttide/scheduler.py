@@ -55,12 +55,18 @@ def due_time(config, slots, earliest):
 
 
 def decide(provider, group, config, slots, state, now):
+    if any(b.reset_time is None and b.remaining_fraction < 1 for b in group.buckets):
+        if not group.model:
+            return Decision(action="no matching model")
+        # A used bucket without a reset timestamp may still be in an active window.
+        return decision("observe", now + config.poll_interval_minutes * 60)
+
     times = {}
     observe = False
     exhausted_until = now
     for bucket in group.buckets:
         key = f"{provider}/{bucket.id}"
-        reset = int(bucket.reset_time.timestamp())
+        reset = int(bucket.reset_time.timestamp()) if bucket.reset_time else 0
         prev = state.observations.get(key)
         until = prev.triggered_until if prev else 0
         fresh = reset <= now or bucket.remaining_fraction == 1

@@ -1,5 +1,5 @@
 name: Token Tide (Dev)
-version: "0.3.2-dev.14"
+version: "0.3.2-dev.15"
 slug: token_tide_dev
 stage: experimental
 url: https://github.com/SirNoName2705/token-tide
@@ -20,7 +20,7 @@ options:
       desired_remaining: 1h
       hold_before: 3h
   preferences:
-    agy: ["*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
+    agy: ["gemini-helium-low", "gemini-4-hydrogen-low", "*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
     codex: ["gpt-6-luna", "*-luna", "*-sol", "*"]
 schema:
   terminal_debug: bool?

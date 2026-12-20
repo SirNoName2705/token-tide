@@ -61,3 +61,14 @@ hostname from the app Info tab. Before adding it, record the old entity IDs,
 remove the six Token Tide REST sensor definitions and restart Home Assistant.
 See the integration README for migration and optional dashboard setup. Pause
 one scheduler when Stable and Dev share provider accounts.
+
+In `GET /status.json`, each bucket under `report.providers.agy.groups[].buckets[]`
+includes the reset time reported by Antigravity. A missing reset time is
+represented by `null`. Treat both `null` and `1970-01-01T00:00:00Z` as unknown
+and omit the countdown, as the app does. Read `remaining_fraction` separately
+for the available quota.
+
+The default Gemini trigger uses Helium Low, with Hydrogen Low as the fallback
+when Helium Low is unavailable. If both are missing from the Gemini quota group,
+the default skips the Gemini trigger. Explicit model preferences can override
+the default selection.

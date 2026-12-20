@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from pydantic import BaseModel, Field
 
+from .config import AGY_GEMINI_MODELS, DEFAULT_AGY_PREFERENCES
 from .models import Bucket, Credits, Group, Snapshot
 
 
@@ -76,11 +77,17 @@ async def agy(binary, patterns):
             )
             catalog.append((parts[0], base.casefold()))
     groups = []
+    uses_defaults = tuple(patterns) == DEFAULT_AGY_PREFERENCES
     for group in data.command.data.groups:
         names = {
             n.strip().casefold() for n in group.description.partition(":")[2].split(",")
         }
-        model = choose([m for m, name in catalog if name in names], patterns)
+        group_patterns = (
+            AGY_GEMINI_MODELS
+            if uses_defaults and group.name.casefold() == "gemini models"
+            else patterns
+        )
+        model = choose([m for m, name in catalog if name in names], group_patterns)
         groups.append(Group(name=group.name, model=model, buckets=group.buckets))
     return Snapshot(groups=groups)
 
