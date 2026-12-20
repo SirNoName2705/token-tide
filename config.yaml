@@ -19,7 +19,7 @@ options:
       desired_remaining: 1h
       hold_before: 3h
   preferences:
-    agy: ["*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
+    agy: ["gemini-helium-low", "gemini-4-hydrogen-low", "*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
     codex: ["gpt-6-luna", "*-luna", "*-sol", "*"]
 schema:
   terminal_debug: bool?

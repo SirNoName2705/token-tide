@@ -8,6 +8,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
+AGY_GEMINI_MODELS = ("gemini-helium-low", "gemini-4-hydrogen-low")
+LEGACY_AGY_PREFERENCES = ("*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*")
+DEFAULT_AGY_PREFERENCES = (*AGY_GEMINI_MODELS, *LEGACY_AGY_PREFERENCES)
+
+
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -33,8 +38,16 @@ class Paths(Settings):
 
 
 class Preferences(Settings):
-    agy: list[str] = ["*flash-low", "gpt-oss-*", "*sonnet*-low", "*-low", "*"]
+    agy: list[str] = list(DEFAULT_AGY_PREFERENCES)
     codex: list[str] = ["gpt-6-luna", "*-luna", "*-sol", "*"]
+
+    @field_validator("agy")
+    @classmethod
+    def update_agy_defaults(cls, patterns):
+        # HAOS installations and copied config files can contain the old defaults.
+        if tuple(patterns) == LEGACY_AGY_PREFERENCES:
+            return list(DEFAULT_AGY_PREFERENCES)
+        return patterns
 
 
 class Config(Settings):

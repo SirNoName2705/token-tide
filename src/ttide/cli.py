@@ -127,10 +127,10 @@ def display(report, json_output, *, compact=False):
                 f"{key} ({group.model or 'unknown model'}): {d.action}{when}{error}\n"
             )
             for bucket in group.buckets:
-                reset = bucket.reset_time.astimezone()
+                reset = bucket.reset_time
                 timing = (
-                    f"resets {reset:%Y-%m-%d %H:%M %Z}"
-                    if reset.timestamp() > 0
+                    f"resets {reset.astimezone():%Y-%m-%d %H:%M %Z}"
+                    if reset is not None and reset.timestamp() > 0
                     else "reset unknown"
                 )
                 sys.stdout.write(

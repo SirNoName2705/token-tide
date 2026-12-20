@@ -8,7 +8,7 @@ class Bucket(BaseModel):
     id: str
     window: Literal["5h", "weekly"]
     remaining_fraction: float = Field(ge=0, le=1)
-    reset_time: AwareDatetime
+    reset_time: AwareDatetime | None = None
 
 
 class Group(BaseModel):

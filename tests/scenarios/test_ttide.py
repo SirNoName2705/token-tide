@@ -1,4 +1,5 @@
 import asyncio
+import json
 import tempfile
 import unittest
 from datetime import datetime
@@ -7,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 from ttide import providers
 from ttide.cli import cycle
-from ttide.config import Config, Target
+from ttide.config import LEGACY_AGY_PREFERENCES, Config, Target
 from ttide.models import Bucket, Group, Snapshot, State
 from ttide.scheduler import calendar, decide
 
@@ -151,6 +152,95 @@ class Cycle(unittest.IsolatedAsyncioTestCase):
             result = await providers.agy("agy", ["*-low"])
         self.assertEqual(result.groups[0].model, "flash-low")
         self.assertEqual(result.groups[0].buckets[0].remaining_fraction, 0.99948)
+
+    async def test_agy_preview_keeps_quota_when_resets_are_missing(self):
+        gemini_bucket = {
+            "id": "gemini-5h",
+            "window": "5h",
+            "remaining_fraction": 0.75,
+            "reset_time": "2026-11-27T15:00:00Z",
+        }
+        claude_buckets = [
+            {"id": "3p-weekly", "window": "weekly", "remaining_fraction": 1},
+            {"id": "3p-5h", "window": "5h", "remaining_fraction": 1, "reset_time": None},
+        ]
+        groups = [
+            {
+                "name": "Gemini Models",
+                "description": (
+                    "Models within this group: Gemini Neon, Gemini Hydrogen, Gemini Helium"
+                ),
+                "buckets": [gemini_bucket],
+            },
+            {
+                "name": "Claude and GPT models",
+                "description": "Models within this group: Claude Sonnet 5.5",
+                "buckets": claude_buckets,
+            },
+        ]
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("ttide.cli.time.time", return_value=stamp("12:00")),
+            patch.object(providers, "run", AsyncMock()) as run,
+            patch.object(
+                providers, "codex", AsyncMock(return_value=Snapshot(groups=[]))
+            ),
+            patch.object(providers, "trigger", AsyncMock()) as trigger,
+        ):
+            base_catalog = [
+                "gemini-4-neon-low Gemini Neon (Low)",
+                "claude-sonnet-5-5-low Claude Sonnet 5.5 (Low)",
+            ]
+            hydrogen = "gemini-4-hydrogen-low Gemini Hydrogen (Low)"
+            helium = "gemini-helium-low Gemini Helium (Low)"
+            cases = [
+                (
+                    [*base_catalog, hydrogen, helium],
+                    LEGACY_AGY_PREFERENCES,
+                    "gemini-helium-low",
+                ),
+                ([*base_catalog, hydrogen], None, "gemini-4-hydrogen-low"),
+                (base_catalog, None, None),
+                (
+                    [*base_catalog, hydrogen, helium],
+                    ["gemini-4-neon-low"],
+                    "gemini-4-neon-low",
+                ),
+            ]
+            for catalog, patterns, expected_model in cases:
+                with self.subTest(expected_model=expected_model):
+                    config = (
+                        Config(preferences={"agy": patterns})
+                        if patterns is not None
+                        else Config()
+                    )
+                    run.side_effect = [
+                        json.dumps({"command": {"data": {"groups": groups}}}),
+                        "\n".join(catalog),
+                    ]
+                    report = await cycle(config, Path(tmp), False)
+                    self.assertFalse(report.errors)
+                    snapshot = report.model_dump(mode="json")["providers"]["agy"]
+                    gemini, claude = snapshot["groups"]
+                    self.assertEqual(gemini["model"], expected_model)
+                    self.assertEqual(gemini["buckets"], [gemini_bucket])
+                    self.assertEqual(
+                        claude["buckets"], [dict(b, reset_time=None) for b in claude_buckets]
+                    )
+                    if patterns != ["gemini-4-neon-low"]:
+                        self.assertEqual(claude["model"], "claude-sonnet-5-5-low")
+                        self.assertEqual(
+                            report.decisions["agy/Claude and GPT models"].action, "trigger"
+                        )
+
+            claude_buckets[1]["remaining_fraction"] = 0.5
+            run.side_effect = [
+                json.dumps({"command": {"data": {"groups": groups}}}),
+                "\n".join([*base_catalog, helium]),
+            ]
+            report = await cycle(Config(), Path(tmp), False)
+            self.assertEqual(report.decisions["agy/Claude and GPT models"].action, "observe")
+            trigger.assert_not_awaited()
 
     async def test_interactive_auth_prompt_stops_quota_check(self):
         with tempfile.TemporaryDirectory() as tmp:
